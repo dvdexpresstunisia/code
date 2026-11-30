@@ -8,7 +8,8 @@ export function queueLocalSpeech(text, cfg, { host = globalThis, voice, onTimeli
   synth.cancel();
   const timeline = createSpeechTimeline(text, cfg);
   const utterance = new host.SpeechSynthesisUtterance(text);
-  utterance.lang = 'fr-FR';
+  // ELPERMIS (patch local) : voix selon le script — arabe ou français
+  utterance.lang = /[\u0600-\u06FF]/.test(text) ? 'ar' : cfg.lang || 'fr-FR';
   utterance.rate = cfg.rate;
   if (voice) utterance.voice = voice;
   const finish = (error) => {

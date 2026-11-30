@@ -67,10 +67,10 @@ Le dépôt `hazem.rar` à la racine contient le projet d'origine de Sarra (ateli
 version Electron avec Gemini Live — non intégrée ici faute de clé API).
 
 Côté technique :
-- Rendu : `three@0.169.0` + `@pixiv/three-vrm@3.3.3`, chargés en *dynamic import* (le 3D n'alourdit pas le bundle principal)
-- Expressions : morphs bruts du rig (`aa/E/ih/oh/ou/PP/FF`, `jawOpen`, smiles, brow, clignements) — le VRM n'utilise pas les presets d'expressions VRM (binds vides)
-- Lipsync : `src/lib/visemes.ts` (timeline phonème → morphs, enveloppes attaque/release, heuristique harakat pour l'arabe)
-- Aucune clé API, aucun compte : fonctionne hors-ligne avec Web Speech API
+- Rendu : la **version Electron complète** (`public/sarra/`) est iframe-ifiée dans la page Coach — visage 3D, mic temps réel, lipsync calibré d'origine, le tout en **assets locaux** (import map CDN réécrite vers `public/sarra/vendor/`), mode `?shell=avatar` plein cadre
+- **Pont chat ↔ avatar** (postMessage) : l'app envoie la réponse (`sarra:say`) → la page l'énonce avec son pipeline TTS + lipsync ; `sarra:start/end` remontent l'état « parle » ; `sarra:stop` coupe ; `sarra:lang` route la voix FR/AR ; `sarra:ready` signale que le modèle 3D est paré (la salutation attend ce signal — sinon timeout 4,5 s)
+- **Patchs locaux du moteur copié** (2 lignes chacune, documentés) : `audio/lipsync.js` gère aussi l'**arabe** (harakat → canaux A/I/U + bilabiales B/M/P + labiodentale F) ; `audio/browser.js` choisit la langue de l'utterance (`ar`/`fr-FR`) selon le script
+- Aucune clé API, aucun compte : fonctionne hors-ligne avec Web Speech API (voix installées sur le système)
 
 ## ⚠️ Notes de contenu & droits
 

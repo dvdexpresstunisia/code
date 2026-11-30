@@ -2,9 +2,39 @@
 // simulés. Le navigateur et l'overlay passent leurs mêmes sources à ce code.
 import { VOWELS as V, CHANNELS as CH } from './profile.js';
 
+const ARABIC_RE = /[\u0600-\u06FF]/;
+/* ELPERMIS (patch local) : branche arabe — classe les lettres/harakat sur les
+   mêmes canaux que le profil (0=A … 4=U, 5=P labial, 6=F) pour que le
+   moteur d'origine anime les lèvres aussi en arabe. */
+function buildArabic(T) {
+  const seq = [];
+  for (let i = 0; i < T.length; i++) {
+    const c = T[i];
+    let v = -1, w = 0, d = 0.22, cl = 0, f = 0, skip = 0;
+    if (/[\u064E\u064B\u0670]/.test(c)) { v = 0; w = 1; d = 0.85; }        // fatha / tanwin fath / alif superscript → A
+    else if (/[\u0650\u064D]/.test(c)) { v = 2; w = 1; d = 0.75; }         // kasra / tanwin kasr → I
+    else if (/[\u064F\u064C]/.test(c)) { v = 4; w = 1; d = 0.75; }         // damma / tanwin damm → U
+    else if (c === '\u0651' || c === '\u0652') { d = 0.12; }               // shadda / sukun → fermeture neutre
+    else if (/[\u064B-\u065F\u06D6-\u06ED]/.test(c)) { d = 0.08; }       // autres harakat → micro-pause
+    else if (/[اآىٰ]/.test(c)) { v = 0; w = 1; d = 0.9; }                    // alif mad → A
+    else if (c === 'و') { v = 4; w = 1; d = 0.85; }                           // waw mad → U
+    else if (/[يئ]/.test(c)) { v = 2; w = 1; d = 0.8; }                       // ya mad → I
+    else if (/[بم]/.test(c)) { cl = 1; d = 0.48; }                            // b · m → bilabiale P
+    else if (c === 'ف') { f = 1; d = 0.35; }                                  // f → F
+    else if (/\s/.test(c)) { d = 0.04; }
+    else if (/[.!?؟]/.test(c)) { d = 0.32; }
+    else if (/[،؛:—-]/.test(c)) { d = 0.16; }
+    else if (/[a-z0-9]/i.test(c)) { d = 0.22; }
+    else d = 0.22;
+    seq.push({ v, w, d, cl, f, pos: i, end: i });
+  }
+  return seq;
+}
+
 export function build(text) {
-  const T = String(text || '').toLocaleLowerCase('fr-FR'),
-    seq = [];
+  const T = String(text || '').toLocaleLowerCase('fr-FR');
+  if (ARABIC_RE.test(T)) return buildArabic(T);
+  const seq = [];
   for (let i = 0; i < T.length; i++) {
     const c = T[i],
       n = T[i + 1] || ' ',

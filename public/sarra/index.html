@@ -3238,6 +3238,17 @@ if(!IS_SETTINGS)status('Importez un fichier VRM pour commencer.');
 </script><script>/* Pont ELPERMIS ↔ Sarra (ajouté pour l'intégration iframe, sans modifier le code métier) */
 (function () {
   function post(type) { try { window.parent && window.parent.postMessage({ type: type }, '*') } catch (e) {} }
+  // Modèle 3D prêt → prévenir l'app (le premier push sans lipsync est évité)
+  try {
+    var _log = console.log.bind(console)
+    console.log = function () {
+      try {
+        var first = arguments.length ? String(arguments[0]) : ''
+        if (first.indexOf('SARRA_MODEL_READY') === 0) post('sarra:ready')
+      } catch (e) { /* ne pas casser les logs */ }
+      return _log.apply(console, arguments)
+    }
+  } catch (e) { /* console protégée */ }
   try {
     var _speak = window.speechSynthesis.speak.bind(window.speechSynthesis)
     window.speechSynthesis.speak = function (u) {

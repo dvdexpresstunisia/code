@@ -32,6 +32,9 @@ export default function Coach() {
   const chatRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => { setVoiceLang(voiceLangState) }, [voiceLangState])
+  useEffect(() => {
+    iframeRef.current?.contentWindow?.postMessage({ type: 'sarra:lang', lang }, '*')
+  }, [lang])
 
   // Pont iframe → app : start/end de la parole de Sarra
   useEffect(() => {
@@ -40,6 +43,7 @@ export default function Coach() {
       const d = (e.data ?? {}) as { type?: string }
       if (d.type === 'sarra:start') { setSpeaking(true); setMood('talking') }
       else if (d.type === 'sarra:end') { setSpeaking(false); setMood(lastMoodRef.current) }
+      else if (d.type === 'sarra:ready') { greetRef.current?.() }
     }
     window.addEventListener('message', handler)
     return () => window.removeEventListener('message', handler)
@@ -72,9 +76,17 @@ export default function Coach() {
     }
   }, [voiceOn, lang])
 
-  // Salutation d'ouverture — en arabe si l'app est en arabe
+  // Salutation d'ouverture — attendre que le modèle 3D soit prêt
+  // (lipsync vivant dès la première phrase), sinon timeout de secours.
+  const greetedRef = useRef(false)
+  const greetRef = useRef<(() => void) | null>(null)
+  greetRef.current = () => {
+    if (greetedRef.current) return
+    greetedRef.current = true
+    pushCoach(lang === 'ar' ? 'مرحبا' : 'bonjour')
+  }
   useEffect(() => {
-    const timer = window.setTimeout(() => pushCoach(lang === 'ar' ? 'مرحبا' : 'bonjour'), 600)
+    const timer = window.setTimeout(() => greetRef.current?.(), 4500)
     return () => window.clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -128,7 +140,10 @@ export default function Coach() {
             <iframe
               ref={iframeRef}
               src="/sarra/index.html?shell=avatar"
-              onLoad={() => { iframeReady.current = true }}
+              onLoad={() => {
+                iframeReady.current = true
+                iframeRef.current?.contentWindow?.postMessage({ type: 'sarra:lang', lang }, '*')
+              }}
               title={t('coach.frameTitle')}
               allow="microphone"
               className="w-full h-[430px] rounded-2xl border border-teal-400/30 bg-[#0d1830] block"
