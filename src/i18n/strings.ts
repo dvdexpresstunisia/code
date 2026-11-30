@@ -166,6 +166,21 @@ export const STR = {
   'coach.send': { fr: 'Envoyer', ar: 'إرسال' },
   'coach.mic': { fr: 'Parler au micro', ar: 'احكي بصوتك' },
   'coach.speaking': { fr: 'Sarra parle…', ar: 'سرّة تتكلم…' },
+  'coach.voicePick': { fr: '🎙️ Voix', ar: '🎙️ الصوت' },
+  'coach.voiceAuto': { fr: 'Meilleure voix (auto)', ar: 'أنسب صوت (تلقائي)' },
+  'coach.voiceHint': { fr: '⭐ = les plus naturelles (voix neuronales du système)', ar: '⭐ = الأكثر طبيعية (أصوات عصبية بالجهاز)' },
+  'coach.testVoice': { fr: 'Écouter un échantillon', ar: 'جرّب الصوت' },
+  'coach.noVoices': { fr: 'Aucune voix pour cette langue sur ce système', ar: 'لا توجد أصوات بهذه اللغة على هذا الجهاز' },
+  'coach.rate': { fr: 'Débit', ar: 'السرعة' },
+  'coach.pitch': { fr: 'Timbre', ar: 'النبرة' },
+
+  // ─── Réglages de l'avatar ─────────────────────────────────
+  'adj.title': { fr: 'Ajuster Sarra', ar: 'اضبط سرّة' },
+  'adj.size': { fr: 'Taille', ar: 'الحجم' },
+  'adj.x': { fr: 'Position ↔', ar: 'الموضع الأفقي ↔' },
+  'adj.y': { fr: 'Position ↕', ar: 'الموضع العمودي ↕' },
+  'adj.zoom': { fr: 'Recul caméra', ar: 'بُعد الكاميرا' },
+  'adj.reset': { fr: 'Réinitialiser', ar: 'إعادة الضبط' },
 
   // ─── Auto-écoles ──────────────────────────────────────────
   'ae.kicker': { fr: 'Auto Écoles · مدارس تعليم السياقة', ar: 'Auto Écoles · مدارس تعليم السياقة' },

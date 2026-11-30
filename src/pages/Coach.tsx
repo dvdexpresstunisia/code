@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom'
 import Sarra from '../components/Sarra'
 import SarraBadge from '../components/SarraBadge'
 import { coachReply, type CoachMood } from '../lib/coach'
-import { speak, stopSpeak, listen, speechSupported, setVoiceLang, type VoiceLang } from '../lib/speech'
+import { speak, stopSpeak, listen, speechSupported, setVoiceLang, listVoices, getStoredVoiceURI, setStoredVoiceURI, getRate, setRate, getPitch, setPitch, type VoiceLang, type RankedVoice } from '../lib/speech'
 import { useLang } from '../lib/i18n'
+import type { StrKey } from '../i18n/strings'
 
 interface ChatMsg {
   id: number
@@ -25,12 +26,26 @@ export default function Coach() {
   const [speaking, setSpeaking] = useState(false)
   const [voiceOn, setVoiceOn] = useState(true)
   const [voiceLangState, setVoiceLangState] = useState<VoiceLang>(lang)
+  const [voiceList, setVoiceList] = useState<RankedVoice[]>([])
+  const [voiceURI, setVoiceURI] = useState<string>('')
+  const [rate, setRateState] = useState(getRate())
+  const [pitch, setPitchState] = useState(getPitch())
   const [listening, setListening] = useState(false)
   const [utterance, setUtterance] = useState<string | null>(null)
   const [micSupported, setMicSupported] = useState(false)
   const chatRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => { setVoiceLang(voiceLangState) }, [voiceLangState])
+  useEffect(() => {
+    const refresh = () => {
+      setVoiceList(listVoices(voiceLangState))
+      setVoiceURI(getStoredVoiceURI(voiceLangState) ?? '')
+    }
+    refresh()
+    const synth = (window as unknown as { speechSynthesis?: SpeechSynthesis }).speechSynthesis
+    synth?.addEventListener('voiceschanged', refresh)
+    return () => synth?.removeEventListener('voiceschanged', refresh)
+  }, [voiceLangState])
   useEffect(() => {
     const SR = (window as unknown as Record<string, unknown>).SpeechRecognition
       ?? (window as unknown as Record<string, unknown>).webkitSpeechRecognition
@@ -67,6 +82,11 @@ export default function Coach() {
 
   // Cleanup synthèse vocale
   useEffect(() => () => { stopSpeak(); setUtterance(null) }, [])
+
+  const testVoice = () => {
+    stopSpeak()
+    speak(voiceLangState === 'ar' ? 'مرحباً! هذه نبرتي، جاهزة نحكي بصوت طبيعي.' : 'Bonjour ! Voici ma voix — la plus naturelle disponible sur ton système.')
+  }
 
   const send = (text: string) => {
     const trimmed = text.trim()
@@ -126,6 +146,47 @@ export default function Coach() {
                   </button>
                 ))}
               </div>
+            </div>
+
+            {/* Sélecteur de voix + débit + timbre */}
+            <div className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-slate-300">{t('coach.voicePick')}</span>
+                <div className="flex items-center gap-1.5">
+                  <select
+                    value={voiceURI}
+                    aria-label={t('coach.voicePick')}
+                    onChange={e => {
+                      const uri = e.target.value
+                      setVoiceURI(uri)
+                      setStoredVoiceURI(voiceLangState, uri || null)
+                    }}
+                    className="max-w-[9.5rem] bg-[#0b1524] border border-white/15 rounded-lg text-[10px] px-1.5 py-1.5 text-slate-200 focus:outline-none focus:ring-1 focus:ring-amber-400/60"
+                  >
+                    <option value="">⭐ {t('coach.voiceAuto')}</option>
+                    {voiceList.map(({ voice, quality }) => (
+                      <option key={voice.voiceURI} value={voice.voiceURI}>
+                        {quality === 'natural' ? '⭐ ' : ''}{voice.name.replace(/^(Microsoft|Google)\s*/i, '')} ({voice.lang})
+                      </option>
+                    ))}
+                  </select>
+                  <button onClick={testVoice} aria-label={t('coach.testVoice')} title={t('coach.testVoice')}
+                          className="p-1.5 rounded-lg border border-white/15 text-slate-300 hover:text-amber-300 hover:border-amber-400/50 transition-colors">
+                    <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg>
+                  </button>
+                </div>
+              </div>
+              <p className="text-[9px] text-slate-500 leading-snug">{voiceList.length === 0 ? t('coach.noVoices') : t('coach.voiceHint')}</p>
+              {([['coach.rate', rate, 0.85, 1.15, (v: number) => { setRate(v); setRateState(v) }],
+                ['coach.pitch', pitch, 0.88, 1.18, (v: number) => { setPitch(v); setPitchState(v) }]] as Array<[StrKey, number, number, number, (v: number) => void]>).map(([label, value, min, max, onChange]) => (
+                <label key={label} className="flex items-center gap-2 text-[10px] font-bold text-slate-400">
+                  <span className="w-8 shrink-0">{t(label)}</span>
+                  <input type="range" min={min} max={max} step={0.01} value={value}
+                         onChange={e => onChange(Number(e.target.value))}
+                         className="w-full accent-teal-400 h-1.5 cursor-pointer" />
+                  <span className="w-7 text-end text-slate-600 tabular-nums">{value.toFixed(2)}</span>
+                </label>
+              ))}
             </div>
           </div>
 

@@ -13,6 +13,7 @@ interface Props {
   speaking: boolean
   mood: CoachMood
   size?: number
+  zoom?: number
   onError?: (message: string) => void
 }
 
@@ -26,7 +27,7 @@ type MorphName = typeof CONTROLLED[number]
 
 const DEG2RAD = Math.PI / 180
 
-export default function SarraVrm({ utterance, speaking, mood, size = 220, onError }: Props) {
+export default function SarraVrm({ utterance, speaking, mood, size = 220, zoom = 1, onError }: Props) {
   const mountRef = useRef<HTMLDivElement>(null)
   const stateRef = useRef({
     utteranceRef: utterance,
@@ -34,11 +35,13 @@ export default function SarraVrm({ utterance, speaking, mood, size = 220, onErro
     utteranceStart: 0,
     mood,
     speaking,
+    zoom,
     clockElapsed: 0,
   })
   // Repères dynamiques pour la boucle de rendu
   stateRef.current.mood = mood
   stateRef.current.speaking = speaking
+  stateRef.current.zoom = zoom
   if (stateRef.current.utteranceRef !== utterance) {
     stateRef.current.utteranceRef = utterance
     stateRef.current.timeline = utterance ? buildVisemeTimeline(utterance) : null
@@ -107,8 +110,11 @@ export default function SarraVrm({ utterance, speaking, mood, size = 220, onErro
           for (const names of [prim?.extras?.targetNames, def?.extras?.targetNames]) {
             if (Array.isArray(names) && names.length === obj.morphTargetInfluences.length &&
                 names.every((n: unknown) => typeof n === 'string' && n) && new Set(names).size === names.length) {
+              // ⚠️ NE PAS appeler mesh.updateMorphTargets() ici : three.js
+              // reconstruit morphTargetDictionary à partir des noms des
+              // attributs de morph (souvent vides sur cet export Avaturn)
+              // et écrase les clés « aa / PP / jawOpen… » → lipsync mort.
               obj.morphTargetDictionary = Object.fromEntries(names.map((n: string, i: number) => [n, i]))
-              obj.updateMorphTargets()
               break
             }
           }
@@ -126,6 +132,11 @@ export default function SarraVrm({ utterance, speaking, mood, size = 220, onErro
             morphIndex.set(name, list)
           }
         })
+
+        // ─── Sonde de diagnostic (visible dans la console) ──
+        const miss = CONTROLLED.filter(m => !morphIndex.has(m))
+        console.info('[Sarra] morphs liés :', [...morphIndex.keys()].sort().join(' '))
+        if (miss.length) console.warn('[Sarra] morphs manquants sur ce rig :', miss.join(' '))
 
         // ─── Cadrage caméra (portrait → tête seule) ───────
         vrm.scene.updateMatrixWorld(true)
@@ -146,12 +157,13 @@ export default function SarraVrm({ utterance, speaking, mood, size = 220, onErro
         const centerY = (frameTop + frameBottom) / 2
         const visibleH = (frameTop - frameBottom) * 1.22
         const dist = (visibleH / 2) / Math.tan(16 * DEG2RAD)
-        camera.position.set(0, centerY, box.max.z + dist * 0.96)
+        camera.position.set(0, centerY, box.max.z + dist * 0.96 * (stateRef.current.zoom || 1))
         camera.lookAt(0, centerY, 0)
 
         // ─── Boucle de rendu ──────────────────────────────
         const clock = new THREE.Clock()
         const current: Record<MorphName, number> = Object.fromEntries(CONTROLLED.map(m => [m, 0])) as any
+        let lastZoom = stateRef.current.zoom || 1
         let raf = 0
         let nextBlinkAt = 1.4
         let blinkStart = -1
@@ -171,6 +183,14 @@ export default function SarraVrm({ utterance, speaking, mood, size = 220, onErro
           const t = clock.elapsedTime
           const st = stateRef.current
           st.clockElapsed = t
+
+          // Recadrage caméra en direct (slider « Recul »)
+          const zoom = st.zoom || 1
+          if (zoom !== lastZoom) {
+            camera.position.set(0, centerY, box.max.z + dist * 0.96 * zoom)
+            camera.lookAt(0, centerY, 0)
+            lastZoom = zoom
+          }
 
           // Clignements
           if (blinkStart < 0 && t >= nextBlinkAt) { blinkStart = t; nextBlinkAt = t + 2.4 + Math.random() * 2.6 }
