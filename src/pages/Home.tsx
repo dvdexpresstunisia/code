@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import Avatar from '../components/Avatar'
+import Sarra from '../components/Sarra'
 import { TESTIMONIALS } from '../data/testimonials'
 import { QUESTIONS } from '../data/questions'
 import { THEMES } from '../data/themes'
@@ -124,7 +124,7 @@ export default function Home() {
       {/* ══════════ COACH + ÉTAPES ══════════ */}
       <section className="max-w-7xl mx-auto px-4 pb-14 grid lg:grid-cols-5 gap-6 items-stretch">
         <div className="lg:col-span-2 rounded-3xl border border-teal-400/25 bg-gradient-to-br from-teal-400/10 to-emerald-400/5 p-6 flex items-center gap-5">
-          <Avatar mood="happy" speaking={false} size={110} showName={false} />
+          <Sarra mood="happy" speaking={false} size={120} showName={false} />
           <div>
             <div className="text-teal-300 font-extrabold">{t('home.coachHi')}</div>
             <p className="text-sm text-slate-300 mt-1 leading-relaxed">{t('home.coachLine')}</p>

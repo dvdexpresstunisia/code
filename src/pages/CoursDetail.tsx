@@ -4,6 +4,7 @@ import { themeById, THEMES, type ThemeId } from '../data/themes'
 import { questionsByTheme } from '../data/questions'
 import ThemeIcon from '../components/ThemeIcon'
 import { useLang } from '../lib/i18n'
+import SarraBadge from '../components/SarraBadge'
 
 export default function CoursDetail() {
   const { theme } = useParams<{ theme: string }>()
@@ -84,7 +85,7 @@ export default function CoursDetail() {
 
       {/* Coach helper */}
       <div className="mt-6 rounded-2xl border border-white/10 bg-gradient-to-r from-teal-400/10 to-transparent p-4 flex flex-col sm:flex-row sm:items-center gap-3">
-        <img src="/img/avatar-neutral.png" alt="Coach Amine" className="w-14 h-14 rounded-full object-cover border-2 border-teal-400/40" />
+        <span className="block shrink-0 mt-1"><SarraBadge size={52} glow={false} /></span>
         <p className="text-sm text-slate-300 flex-1">{t('course.coachLine')}</p>
         <Link to="/coach" className="px-4 py-2 rounded-lg border border-teal-400/50 text-teal-300 text-sm font-bold hover:bg-teal-400/10 whitespace-nowrap">{t('course.coachCta')}</Link>
       </div>

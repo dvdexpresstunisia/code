@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import Avatar from '../components/Avatar'
+import Sarra from '../components/Sarra'
+import SarraBadge from '../components/SarraBadge'
 import { coachReply, type CoachMood } from '../lib/coach'
 import { speak, stopSpeak, listen, speechSupported, setVoiceLang, type VoiceLang } from '../lib/speech'
 import { useLang } from '../lib/i18n'
@@ -25,6 +26,7 @@ export default function Coach() {
   const [voiceOn, setVoiceOn] = useState(true)
   const [voiceLangState, setVoiceLangState] = useState<VoiceLang>(lang)
   const [listening, setListening] = useState(false)
+  const [utterance, setUtterance] = useState<string | null>(null)
   const [micSupported, setMicSupported] = useState(false)
   const chatRef = useRef<HTMLDivElement>(null)
 
@@ -40,9 +42,10 @@ export default function Coach() {
     setMessages(m => [...m, { id: nextId(), role: 'coach', text: reply.text, link: reply.link, suggestions: reply.suggestions }])
     if (voiceOn && speechSupported()) {
       setMood('talking')
+      setUtterance(reply.text)
       speak(reply.text, {
         onStart: () => { setSpeaking(true); setMood('talking') },
-        onEnd: () => { setSpeaking(false); setMood(reply.mood) },
+        onEnd: () => { setSpeaking(false); setMood(reply.mood); setUtterance(null) },
       })
     } else {
       setMood(reply.mood)
@@ -63,7 +66,7 @@ export default function Coach() {
   }, [messages])
 
   // Cleanup synthèse vocale
-  useEffect(() => () => stopSpeak(), [])
+  useEffect(() => () => { stopSpeak(); setUtterance(null) }, [])
 
   const send = (text: string) => {
     const trimmed = text.trim()
@@ -97,7 +100,7 @@ export default function Coach() {
           </div>
 
           <div className="mt-6">
-            <Avatar mood={mood} speaking={speaking} size={190} />
+            <Sarra mood={mood} speaking={speaking} utterance={utterance} size={212} />
           </div>
 
           <p className="mt-4 text-slate-300 text-sm leading-7 max-w-xs">
@@ -160,7 +163,7 @@ export default function Coach() {
             {messages.map(m => (
               <div key={m.id} className={`flex gap-2.5 ${m.role === 'user' ? 'flex-row-reverse' : ''}`}>
                 {m.role === 'coach' && (
-                  <img src="/img/avatar-neutral.png" alt="" className="w-8 h-8 rounded-full object-cover border border-teal-400/40 shrink-0 mt-1" />
+                  <span className="shrink-0 mt-1"><SarraBadge size={32} glow={false} /></span>
                 )}
                 <div dir="auto" className={`max-w-[82%] sm:max-w-[75%] rounded-2xl px-4 py-3 text-sm leading-7 whitespace-pre-line ${
                   m.role === 'user'

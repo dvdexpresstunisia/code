@@ -104,12 +104,12 @@ export function coachReply(rawInput: string, lang: Lang = 'fr'): CoachReply {
     const s = stats()
     return ar
       ? {
-          text: `أهلاً بيك في ELPERMIS! 🚗 أنا أمين، مدرّبك الذكي للكود التونسي.${s.totalAttempts > 0 ? ` عملت حتى الآن ${s.totalAttempts} محاولة بمعدل ${s.bestAvg.toFixed(1)}/30.` : ''} أقدر نشرحلك أي محور، نحلل نقط ضعفك من نتائجك، أو نحضّرك ليوم الامتحان. من وين نبدأ؟`,
+          text: `أهلاً بيك في ELPERMIS! 🚗 أنا سرّة، مدرّبتك الذكية للكود التونسي.${s.totalAttempts > 0 ? ` عملت حتى الآن ${s.totalAttempts} محاولة بمعدل ${s.bestAvg.toFixed(1)}/30.` : ''} أقدر نشرحلك أي محور، نحلل نقط ضعفك من نتائجك، أو نحضّرك ليوم الامتحان. من وين نبدأ؟`,
           mood: 'happy',
           suggestions: SUGGESTIONS.ar,
         }
       : {
-          text: `Bienvenue sur ELPERMIS ! 🚗 Moi c’est Amine, ton coach IA pour le code tunisien.${s.totalAttempts > 0 ? ` Tu as déjà ${s.totalAttempts} tentative(s), moyenne ${s.bestAvg.toFixed(1)}/30.` : ''} Je peux t’expliquer n’importe quel axe, analyser tes erreurs ou te préparer pour le jour J. On commence par quoi ?`,
+          text: `Bienvenue sur ELPERMIS ! 🚗 Moi c’est Sarra, ta coach IA pour le code tunisien.${s.totalAttempts > 0 ? ` Tu as déjà ${s.totalAttempts} tentative(s), moyenne ${s.bestAvg.toFixed(1)}/30.` : ''} Je peux t’expliquer n’importe quel axe, analyser tes erreurs ou te préparer pour le jour J. On commence par quoi ?`,
           mood: 'happy',
           suggestions: SUGGESTIONS.fr,
         }
@@ -219,12 +219,12 @@ export function coachReply(rawInput: string, lang: Lang = 'fr'): CoachReply {
   if (/(qui es|présentation|من أنت|من انت|elpermis|شنوة هذا|ما هو هذا|شنوة هي)/i.test(msg)) {
     return ar
       ? {
-          text: 'ELPERMIS هي المنصة الأولى في تونس للكود المجاني على الإنترنت: دروس، 15 سلسلة امتحان (30 سؤال لكل واحدة) مطابقة للامتحان الرسمي، ونتائج محفوظة تبينلك وين تغلط. وأنا أمين — المدرب الذكي تاعك: نشرح، نحلل، ونحفزك حتى تنجح بـ 24/30 ولا أكثر.',
+          text: 'ELPERMIS هي المنصة الأولى في تونس للكود المجاني على الإنترنت: دروس، 15 سلسلة امتحان (30 سؤال لكل واحدة) مطابقة للامتحان الرسمي، ونتائج محفوظة تبينلك وين تغلط. وأنا سرّة — المدرّبة الذكية تاعتك: نشرح، نحلل، ونحفزك حتى تنجح بـ 24/30 ولا أكثر.',
           mood: 'talking',
           suggestions: SUGGESTIONS.ar,
         }
       : {
-          text: 'ELPERMIS est la plateforme tunisienne de référence pour le code gratuit en ligne : cours, 15 séries d’examen (30 questions chacune) au format officiel, et des résultats sauvegardés qui montrent où tu te trompes. Moi c’est Amine, ton coach IA : j’explique, j’analyse et je te motive jusqu’à 24/30 — et plus.',
+          text: 'ELPERMIS est la plateforme tunisienne de référence pour le code gratuit en ligne : cours, 15 séries d’examen (30 questions chacune) au format officiel, et des résultats sauvegardés qui montrent où tu te trompes. Moi c’est Sarra, ta coach IA : j’explique, j’analyse et je te motive jusqu’à 24/30 — et plus.',
           mood: 'talking',
           suggestions: SUGGESTIONS.fr,
         }

@@ -10,7 +10,7 @@ même promesse (préparer gratuitement au Code de la Route en Tunisie), plus un 
 | 🏠 **Accueil** | Hero, statistiques, témoignages, les 4 outils (cours, tests, auto-écoles, coach IA) |
 | 📖 **Cours gratuits** | Les 9 axes officiels (صنف ب → قواعد الجولان) rédigés en arabe, avec règles d'or |
 | 📝 **Tests & Examens** | 15 séries × 30 questions, chrono 30 min, seuil 24/30, تصحيح وشرح فوري, jauge circulaire + تفصيل حسب المحاور |
-| 🎙️ **Coach Amine (Avatar IA)** | Avatar 3D généré par IA (4 expressions), Web Speech API (TTS + reconnaissance vocale FR/AR), cerveau d'intention FR/AR, **analyse réelle des résultats** (localStorage) et plan de révision personnalisé |
+| 🎙️ **Sarra (Coach IA)** | **Avatar 3D VRM temps réel** (`sarra7.vrm`, moteur three.js + @pixiv/three-vrm) : visemes FR/AR synchronisés sur la voix, clignements, micro-expressions (joie / réflexion), respiration de la tête et du buste — plus monogramme de secours. Web Speech API (TTS + reconnaissance vocale FR/AR), cerveau d'intention FR/AR, **analyse réelle des résultats** (localStorage) et plan de révision personnalisé |
 | 📊 **Ma progression** | KPI, الأداء حسب المحاور, توصية المدرب, historique des tentatives |
 | 🏫 **Auto Écoles** | Annuaire des 24 gouvernorats — Ben Arous vérifiée (Auto École Tahar Bouhcine) |
 | 🛣️ **Panneaux SVG** | 15+ panneaux dessinés en SVG inline (Stop, Cédez, limitation, Stop…) |
@@ -40,10 +40,36 @@ npm run preview   # sert dist/ sur 0.0.0.0:4173
 src/
   data/        questions.ts (90 أسئلة أصلية) · courses.ts (9 دروس) · series.ts (seed 15 سلسلة) · themes.ts · schools.ts
   lib/         coach.ts (cerveau IA) · speech.ts (Web Speech) · storage.ts (progression)
-  components/  Layout · Avatar · RoadSign · ThemeIcon
+  components/  Layout · Sarra (orchestrateur avatar) · SarraVrm (rendu three.js du VRM) · SarraBadge (monogramme secours) · RoadSign · ThemeIcon
+  lib/         visemes.ts (graphe→visemes FR/AR → morphs ARKit/VRM)
   pages/       Home · Cours · CoursDetail · Tests · Quiz · Dashboard · Coach · AutoEcole · NotFound
-public/img/    héro + 4 expressions du Coach générés par IA
+public/models/ sarra7.vrm — **non commité** (licence « Redistribution_Prohibited »), voir ci-dessous
+public/img/    hero-code-route.jpg (généré par IA)
 ```
+
+## 🧊 Sarra — l'avatar VRM (licence du modèle)
+
+L'assistante de l'app est **Sarra**, rendue en 3D à partir du modèle VRM 0.x `sarra7.vrm` (Avaturn).
+Ce fichier (7,5 Mo) n'est **pas inclus dans le dépôt** : sa licence (`Redistribution_Prohibited`) n'autorise ni la
+redistribution ni la mise en ligne publique du modèle.
+
+Pour l'activer en local :
+
+```bash
+# copier le modèle depuis l'archive Hazem (ou le déposer manuellement)
+cp /chemin/vers/sarra7.vrm public/models/sarra7.vrm
+npm run dev
+```
+
+Sans ce fichier, l'app affiche automatiquement un **monogramme animé « S »** à la place du 3D — rien ne casse.
+Le dépôt `hazem.rar` à la racine contient le projet d'origine de Sarra (atelier web, moteur facial, lipsync avancé,
+version Electron avec Gemini Live — non intégrée ici faute de clé API).
+
+Côté technique :
+- Rendu : `three@0.169.0` + `@pixiv/three-vrm@3.3.3`, chargés en *dynamic import* (le 3D n'alourdit pas le bundle principal)
+- Expressions : morphs bruts du rig (`aa/E/ih/oh/ou/PP/FF`, `jawOpen`, smiles, brow, clignements) — le VRM n'utilise pas les presets d'expressions VRM (binds vides)
+- Lipsync : `src/lib/visemes.ts` (timeline phonème → morphs, enveloppes attaque/release, heuristique harakat pour l'arabe)
+- Aucune clé API, aucun compte : fonctionne hors-ligne avec Web Speech API
 
 ## ⚠️ Notes de contenu & droits
 

@@ -4,6 +4,7 @@ import { clearProgress, loadAttempts, stats } from '../lib/storage'
 import { THEMES, themeById } from '../data/themes'
 import ThemeIcon from '../components/ThemeIcon'
 import { useLang } from '../lib/i18n'
+import SarraBadge from '../components/SarraBadge'
 
 export default function Dashboard() {
   const { t, lang } = useLang()
@@ -86,7 +87,7 @@ export default function Dashboard() {
         <div className="lg:col-span-2 space-y-5">
           <div className="rounded-2xl border border-teal-400/30 bg-teal-400/5 p-5">
             <div className="flex items-center gap-3">
-              <img src="/img/avatar-thinking.png" alt="Coach Amine" className="w-14 h-14 rounded-full object-cover border-2 border-teal-400/40" />
+              <span className="block shrink-0 mt-1"><SarraBadge size={52} glow={false} /></span>
               <div className="text-xs font-black uppercase tracking-widest text-teal-300">{t('dash.recoKicker')}</div>
             </div>
             {s.weakThemes.length > 0 ? (
