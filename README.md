@@ -10,7 +10,7 @@ même promesse (préparer gratuitement au Code de la Route en Tunisie), plus un 
 | 🏠 **Accueil** | Hero, statistiques, témoignages, les 4 outils (cours, tests, auto-écoles, coach IA) |
 | 📖 **Cours gratuits** | Les 9 axes officiels (صنف ب → قواعد الجولان) rédigés en arabe, avec règles d'or |
 | 📝 **Tests & Examens** | 15 séries × 30 questions, chrono 30 min, seuil 24/30, تصحيح وشرح فوري, jauge circulaire + تفصيل حسب المحاور |
-| 🎙️ **Sarra (Coach IA)** | **Avatar 3D VRM temps réel** (`sarra7.vrm`, moteur three.js + @pixiv/three-vrm) : visemes FR/AR synchronisés sur la voix, clignements, micro-expressions (joie / réflexion), respiration de la tête et du buste — plus monogramme de secours. Web Speech API (TTS + reconnaissance vocale FR/AR), cerveau d'intention FR/AR, **analyse réelle des résultats** (localStorage) et plan de révision personnalisé |
+| 🎙️ **Sarra (Coach IA)** | **Version Electron complète embarquée** (`public/sarra/`) — le moteur facial d'origine (visemes FR/AR calibrés, micro temps réel HeadAudio/AnalyserNode, émotions, clignements), servi avec assets locaux (aucun CDN) dans un cadre dédié de la page Coach. Repli gracieux : monogramme animé si le modèle est absent. Web Speech API + reconnaissance vocale FR/AR, cerveau d'intention FR/AR, **analyse réelle des résultats** |
 | 📊 **Ma progression** | KPI, الأداء حسب المحاور, توصية المدرب, historique des tentatives |
 | 🏫 **Auto Écoles** | Annuaire des 24 gouvernorats — Ben Arous vérifiée (Auto École Tahar Bouhcine) |
 | 🛣️ **Panneaux SVG** | 15+ panneaux dessinés en SVG inline (Stop, Cédez, limitation, Stop…) |
@@ -44,6 +44,7 @@ src/
   lib/         visemes.ts (graphe→visemes FR/AR → morphs ARKit/VRM)
   pages/       Home · Cours · CoursDetail · Tests · Quiz · Dashboard · Coach · AutoEcole · NotFound
 public/models/ sarra7.vrm — **non commité** (licence « Redistribution_Prohibited »), voir ci-dessous
+public/sarra/  version Electron complète de Sarra : index.html + avatar-core/ + audio/ + vendor/ (three, @pixiv/three-vrm) — servie telle quelle dans l'iframe `/coach`
 public/img/    hero-code-route.jpg (généré par IA)
 ```
 

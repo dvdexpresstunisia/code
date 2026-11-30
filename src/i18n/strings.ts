@@ -166,6 +166,8 @@ export const STR = {
   'coach.send': { fr: 'Envoyer', ar: 'إرسال' },
   'coach.mic': { fr: 'Parler au micro', ar: 'احكي بصوتك' },
   'coach.speaking': { fr: 'Sarra parle…', ar: 'سرّة تتكلم…' },
+  'coach.frameTitle': { fr: 'Sarra — version Electron complète', ar: 'Sarra — النسخة الكاملة (Electron)' },
+  'coach.frameNote': { fr: 'Version Electron d’origine, embarquée telle quelle : voix et lipsync réglés dans son panneau intégré (Ctrl+Shift+K si l’iframe est focalisée). Le micro analyse le son réel.', ar: 'النسخة الأصلية الكاملة: الصوت ومزامنة الشفاه تُضبط من اللوحة الداخلية (Ctrl+Shift+K عند تركيز الإطار). الميكروفون يحلل الصوت الحقيقي.' },
   'coach.voicePick': { fr: '🎙️ Voix', ar: '🎙️ الصوت' },
   'coach.voiceAuto': { fr: 'Meilleure voix (auto)', ar: 'أنسب صوت (تلقائي)' },
   'coach.voiceHint': { fr: '⭐ = les plus naturelles (voix neuronales du système)', ar: '⭐ = الأكثر طبيعية (أصوات عصبية بالجهاز)' },

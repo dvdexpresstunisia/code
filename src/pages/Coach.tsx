@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import Sarra from '../components/Sarra'
 import SarraBadge from '../components/SarraBadge'
 import { coachReply, type CoachMood } from '../lib/coach'
-import { speak, stopSpeak, listen, speechSupported, setVoiceLang, listVoices, getStoredVoiceURI, setStoredVoiceURI, getRate, setRate, getPitch, setPitch, type VoiceLang, type RankedVoice } from '../lib/speech'
+import { speak, stopSpeak, listen, speechSupported, setVoiceLang, type VoiceLang } from '../lib/speech'
 import { useLang } from '../lib/i18n'
-import type { StrKey } from '../i18n/strings'
 
 interface ChatMsg {
   id: number
@@ -26,26 +24,26 @@ export default function Coach() {
   const [speaking, setSpeaking] = useState(false)
   const [voiceOn, setVoiceOn] = useState(true)
   const [voiceLangState, setVoiceLangState] = useState<VoiceLang>(lang)
-  const [voiceList, setVoiceList] = useState<RankedVoice[]>([])
-  const [voiceURI, setVoiceURI] = useState<string>('')
-  const [rate, setRateState] = useState(getRate())
-  const [pitch, setPitchState] = useState(getPitch())
   const [listening, setListening] = useState(false)
-  const [utterance, setUtterance] = useState<string | null>(null)
+  const iframeRef = useRef<HTMLIFrameElement>(null)
+  const iframeReady = useRef(false)
+  const lastMoodRef = useRef<CoachMood>('neutral')
   const [micSupported, setMicSupported] = useState(false)
   const chatRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => { setVoiceLang(voiceLangState) }, [voiceLangState])
+
+  // Pont iframe → app : start/end de la parole de Sarra
   useEffect(() => {
-    const refresh = () => {
-      setVoiceList(listVoices(voiceLangState))
-      setVoiceURI(getStoredVoiceURI(voiceLangState) ?? '')
+    const handler = (e: MessageEvent) => {
+      if (e.source !== iframeRef.current?.contentWindow) return
+      const d = (e.data ?? {}) as { type?: string }
+      if (d.type === 'sarra:start') { setSpeaking(true); setMood('talking') }
+      else if (d.type === 'sarra:end') { setSpeaking(false); setMood(lastMoodRef.current) }
     }
-    refresh()
-    const synth = (window as unknown as { speechSynthesis?: SpeechSynthesis }).speechSynthesis
-    synth?.addEventListener('voiceschanged', refresh)
-    return () => synth?.removeEventListener('voiceschanged', refresh)
-  }, [voiceLangState])
+    window.addEventListener('message', handler)
+    return () => window.removeEventListener('message', handler)
+  }, [])
   useEffect(() => {
     const SR = (window as unknown as Record<string, unknown>).SpeechRecognition
       ?? (window as unknown as Record<string, unknown>).webkitSpeechRecognition
@@ -55,13 +53,20 @@ export default function Coach() {
   const pushCoach = useCallback((rawInput: string) => {
     const reply = coachReply(rawInput, lang)
     setMessages(m => [...m, { id: nextId(), role: 'coach', text: reply.text, link: reply.link, suggestions: reply.suggestions }])
-    if (voiceOn && speechSupported()) {
+    lastMoodRef.current = reply.mood
+    if (voiceOn && (iframeReady.current || speechSupported())) {
       setMood('talking')
-      setUtterance(reply.text)
-      speak(reply.text, {
-        onStart: () => { setSpeaking(true); setMood('talking') },
-        onEnd: () => { setSpeaking(false); setMood(reply.mood); setUtterance(null) },
-      })
+      stopSpeak()
+      if (iframeReady.current) {
+        // Version Electron complète : même pipeline de voix + lipsync calibré
+        iframeRef.current?.contentWindow?.postMessage({ type: 'sarra:say', text: reply.text }, '*')
+      } else {
+        // Secours : synthèse top-level si l'iframe n'est pas encore chargée
+        speak(reply.text, {
+          onStart: () => { setSpeaking(true); setMood('talking') },
+          onEnd: () => { setSpeaking(false); setMood(reply.mood) },
+        })
+      }
     } else {
       setMood(reply.mood)
     }
@@ -81,17 +86,17 @@ export default function Coach() {
   }, [messages])
 
   // Cleanup synthèse vocale
-  useEffect(() => () => { stopSpeak(); setUtterance(null) }, [])
-
-  const testVoice = () => {
+  const stopAll = useCallback(() => {
     stopSpeak()
-    speak(voiceLangState === 'ar' ? 'مرحباً! هذه نبرتي، جاهزة نحكي بصوت طبيعي.' : 'Bonjour ! Voici ma voix — la plus naturelle disponible sur ton système.')
-  }
+    iframeRef.current?.contentWindow?.postMessage({ type: 'sarra:stop' }, '*')
+    setSpeaking(false)
+  }, [])
+  useEffect(() => () => stopAll(), [stopAll])
 
   const send = (text: string) => {
     const trimmed = text.trim()
     if (!trimmed) return
-    stopSpeak()
+    stopAll()
     setMessages(m => [...m, { id: nextId(), role: 'user', text: trimmed }])
     setInput('')
     window.setTimeout(() => pushCoach(trimmed), 250)
@@ -119,8 +124,16 @@ export default function Coach() {
             <span className="w-2 h-2 rounded-full bg-teal-300 animate-pulse" /> {t('coach.kicker')}
           </div>
 
-          <div className="mt-6">
-            <Sarra mood={mood} speaking={speaking} utterance={utterance} size={212} />
+          <div className="mt-5 w-full max-w-md">
+            <iframe
+              ref={iframeRef}
+              src="/sarra/index.html?shell=avatar"
+              onLoad={() => { iframeReady.current = true }}
+              title={t('coach.frameTitle')}
+              allow="microphone"
+              className="w-full h-[430px] rounded-2xl border border-teal-400/30 bg-[#0d1830] block"
+            />
+            <p className="mt-2 text-[10px] text-slate-500 leading-snug max-w-md">{t('coach.frameNote')}</p>
           </div>
 
           <p className="mt-4 text-slate-300 text-sm leading-7 max-w-xs">
@@ -131,62 +144,22 @@ export default function Coach() {
           <div className="mt-5 w-full max-w-xs space-y-3">
             <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5">
               <span className="text-xs font-bold text-slate-300">{t('coach.voiceLabel')}</span>
-              <button role="switch" aria-checked={voiceOn} aria-label={t('coach.voiceLabel')} onClick={() => { setVoiceOn(v => !v); if (voiceOn) stopSpeak() }}
+              <button role="switch" aria-checked={voiceOn} aria-label={t('coach.voiceLabel')} onClick={() => { setVoiceOn(v => !v); if (voiceOn) stopAll() }}
                       className={`w-11 h-6 rounded-full transition-colors relative ${voiceOn ? 'bg-teal-400' : 'bg-white/15'}`}>
                 <span className={`absolute top-1 w-4 h-4 rounded-full bg-[#0f1b2d] transition-all ${voiceOn ? 'left-6' : 'left-1'}`} />
               </button>
             </div>
+            {/* Langue de la voix — route la voix DANS l'iframe Sarra */}
             <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5">
               <span className="text-xs font-bold text-slate-300">{t('coach.langLabel')}</span>
               <div className="flex rounded-lg overflow-hidden border border-white/15 text-[11px] font-black">
                 {(['fr', 'ar'] as VoiceLang[]).map(l => (
-                  <button key={l} onClick={() => setVoiceLangState(l)} aria-pressed={voiceLangState === l}
+                  <button key={l} onClick={() => { setVoiceLangState(l); iframeRef.current?.contentWindow?.postMessage({ type: 'sarra:lang', lang: l }, '*') }} aria-pressed={voiceLangState === l}
                           className={`px-3 py-1.5 ${voiceLangState === l ? 'bg-amber-400 text-[#0f1b2d]' : 'text-slate-300 hover:bg-white/5'}`}>
                     {l === 'fr' ? 'FR 🇫🇷' : 'AR 🇹🇳'}
                   </button>
                 ))}
               </div>
-            </div>
-
-            {/* Sélecteur de voix + débit + timbre */}
-            <div className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-slate-300">{t('coach.voicePick')}</span>
-                <div className="flex items-center gap-1.5">
-                  <select
-                    value={voiceURI}
-                    aria-label={t('coach.voicePick')}
-                    onChange={e => {
-                      const uri = e.target.value
-                      setVoiceURI(uri)
-                      setStoredVoiceURI(voiceLangState, uri || null)
-                    }}
-                    className="max-w-[9.5rem] bg-[#0b1524] border border-white/15 rounded-lg text-[10px] px-1.5 py-1.5 text-slate-200 focus:outline-none focus:ring-1 focus:ring-amber-400/60"
-                  >
-                    <option value="">⭐ {t('coach.voiceAuto')}</option>
-                    {voiceList.map(({ voice, quality }) => (
-                      <option key={voice.voiceURI} value={voice.voiceURI}>
-                        {quality === 'natural' ? '⭐ ' : ''}{voice.name.replace(/^(Microsoft|Google)\s*/i, '')} ({voice.lang})
-                      </option>
-                    ))}
-                  </select>
-                  <button onClick={testVoice} aria-label={t('coach.testVoice')} title={t('coach.testVoice')}
-                          className="p-1.5 rounded-lg border border-white/15 text-slate-300 hover:text-amber-300 hover:border-amber-400/50 transition-colors">
-                    <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg>
-                  </button>
-                </div>
-              </div>
-              <p className="text-[9px] text-slate-500 leading-snug">{voiceList.length === 0 ? t('coach.noVoices') : t('coach.voiceHint')}</p>
-              {([['coach.rate', rate, 0.85, 1.15, (v: number) => { setRate(v); setRateState(v) }],
-                ['coach.pitch', pitch, 0.88, 1.18, (v: number) => { setPitch(v); setPitchState(v) }]] as Array<[StrKey, number, number, number, (v: number) => void]>).map(([label, value, min, max, onChange]) => (
-                <label key={label} className="flex items-center gap-2 text-[10px] font-bold text-slate-400">
-                  <span className="w-8 shrink-0">{t(label)}</span>
-                  <input type="range" min={min} max={max} step={0.01} value={value}
-                         onChange={e => onChange(Number(e.target.value))}
-                         className="w-full accent-teal-400 h-1.5 cursor-pointer" />
-                  <span className="w-7 text-end text-slate-600 tabular-nums">{value.toFixed(2)}</span>
-                </label>
-              ))}
             </div>
           </div>
 
@@ -206,14 +179,17 @@ export default function Coach() {
         <section className="lg:col-span-3 rounded-3xl border border-white/10 bg-[#0b1524] flex flex-col h-[78vh] min-h-[540px] overflow-hidden">
           <header className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-3">
             <div className="flex items-center gap-3">
-              <button onClick={() => { stopSpeak(); setSpeaking(false); setMood('neutral') }}
+              <button onClick={() => { stopAll(); setMood('neutral') }}
                       title={t('coach.mute')} aria-label={t('coach.mute')}
                       className="p-2 rounded-lg hover:bg-white/5 text-slate-400 hover:text-amber-300">
                 <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
               </button>
               <div>
                 <div className="font-extrabold text-white text-sm">{t('coach.chatTitle')}</div>
-                <div className="text-[10px] text-emerald-400 font-bold">{t('coach.chatOnline')}</div>
+                <div className="text-[10px] text-emerald-400 font-bold flex items-center gap-1.5">
+                  <span aria-hidden>{mood === 'happy' ? '😄' : mood === 'thinking' ? '🤔' : mood === 'talking' ? '🗣️' : '🙂'}</span>
+                  {t('coach.chatOnline')}
+                </div>
               </div>
             </div>
             {!speechSupported() && <span className="text-[10px] text-amber-400/80">{t('coach.noVoice')}</span>}
