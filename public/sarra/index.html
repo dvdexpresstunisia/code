@@ -3264,7 +3264,17 @@ if(!IS_SETTINGS)status('Importez un fichier VRM pour commencer.');
     var d = e.data || {}
     if (d.type === 'sarra:say' && typeof d.text === 'string') {
       var txt = document.getElementById('txt'); if (txt) txt.value = d.text
+      /* Le bouton « Parler » route vers la génération IA (nécessite Electron) —
+         on bascule localement sur 'none' le temps du clic : le handler appelle
+         alors speak() en synchrone. La valeur est restaurée juste après. */
+      var prev = null
+      try { prev = localStorage.getItem('sarra.aiEngine') } catch (e) {}
+      try { localStorage.setItem('sarra.aiEngine', 'none') } catch (e) {}
       var say = document.getElementById('say'); if (say) say.click()
+      try {
+        if (prev === null) localStorage.removeItem('sarra.aiEngine')
+        else localStorage.setItem('sarra.aiEngine', prev)
+      } catch (e) {}
     } else if (d.type === 'sarra:stop') {
       var stop = document.getElementById('stop'); if (stop) stop.click(); else if (window.speechSynthesis) window.speechSynthesis.cancel()
     } else if (d.type === 'sarra:lang' && (d.lang === 'fr' || d.lang === 'ar')) {
