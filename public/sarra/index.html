@@ -369,7 +369,9 @@ if(IS_SETTINGS||IS_AVATAR){
   `:`
     html,body{overflow:hidden!important;background:transparent!important}
     #set,#audio-viz,#perf,#help-btn,#help-overlay{display:none!important}
-    #voice-assistant-wrap{position:fixed;z-index:100;left:50%;top:min(70%,calc(100% - 54px));bottom:auto;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;width:max-content;max-width:calc(100vw - 16px);pointer-events:none}
+    /* ELPERMIS (patch local) : masqué dans l'iframe — le micro/chat de l'app
+       est l'interaction prévue ; ce pendentif exige Electron (Gemini Live / Ollama). */
+    #voice-assistant-wrap{position:fixed;z-index:100;display:none!important}
     #voice-assistant{position:relative;display:grid;place-items:center;pointer-events:auto;width:46px;height:46px;padding:0;border:2px solid #d6bc76;border-radius:50%;background:radial-gradient(circle at 35% 28%,#596783,#20283e 68%);color:#fff;box-shadow:0 4px 18px #0008;cursor:pointer}
     #voice-assistant::before{content:'';position:absolute;top:-18px;left:50%;width:2px;height:18px;transform:translateX(-50%);border-radius:1px;background:linear-gradient(90deg,#8f7740,#f1db91,#8f7740);pointer-events:none}
     #voice-assistant svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
