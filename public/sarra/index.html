@@ -369,10 +369,12 @@ if(IS_SETTINGS||IS_AVATAR){
   `:`
     html,body{overflow:hidden!important;background:transparent!important}
     #audio-viz,#perf,#help-btn,#help-overlay{display:none!important}
-    /* ELPERMIS (patch local) : le studio Sarra surgit dans le cadre via Ctrl+Shift+K
-       (le raccourci d'origine est conservé — seule la mise en page est compactée). */
-    #set{position:fixed!important;inset:6px!important;left:6px!important;top:6px!important;z-index:80!important;width:auto!important;min-width:0!important;height:auto!important;max-height:none!important;border-radius:10px!important;resize:none!important;overflow:auto!important;display:flex!important}
+    /* ELPERMIS (patch local) : studioSarra en panneau flottant —
+       redimensionnable (poignée native), déplaçable par sa barre de titre,
+       fermé par « Fermer »/Échap/Ctrl+Shift+K → retour à l'avatar. */
+    #set:not([hidden]){display:flex!important;position:fixed!important;left:8px!important;top:12px!important;z-index:80!important;width:calc(100% - 16px)!important;height:72%!important;min-width:220px!important;min-height:150px!important;max-width:100%!important;max-height:calc(100% - 16px)!important;border-radius:12px!important;box-shadow:0 14px 44px #000a!important;resize:both!important;overflow:auto!important;background:var(--bg)!important}
     #set[hidden]{display:none!important}
+    #set .top{cursor:grab;user-select:none}
     #panel{grid-template-columns:1fr 1fr!important}
     @media (max-width:720px){#panel{grid-template-columns:1fr!important}}
     /* ELPERMIS (patch local) : masqué dans l'iframe — le micro/chat de l'app
@@ -3266,6 +3268,49 @@ if(!IS_SETTINGS)status('Importez un fichier VRM pour commencer.');
       return _speak(u)
     }
   } catch (e) { /* voix indisponible */ }
+  // Popup volant (?shell=settings&popup=1) : « Fermer » = fermer la fenêtre
+  try {
+    var isPopup = new URLSearchParams(location.search).get('popup') === '1'
+    if (isPopup) {
+      var closeBtn = document.getElementById('close')
+      if (closeBtn) closeBtn.onclick = function () { try { window.close() } catch (e) {} }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { e.preventDefault(); try { window.close() } catch (err) {} }
+      })
+    }
+  } catch (e) { /* contexte normal */ }
+
+  // Panneau déplaçable à la barre de titre + double-clic = recentrer/réinitialiser
+  try {
+    var bar = document.querySelector('#set .top')
+    if (bar) {
+      var drag = null
+      bar.addEventListener('pointerdown', function (e) {
+        if (e.target.closest && e.target.closest('button,select,input,label,a,summary,textarea')) return
+        var panel = document.getElementById('set'); if (!panel || panel.hidden) return
+        drag = { x: e.clientX, y: e.clientY, left: panel.offsetLeft, top: panel.offsetTop }
+        try { bar.setPointerCapture(e.pointerId) } catch (err) {}
+        bar.style.cursor = 'grabbing'
+        e.preventDefault()
+      })
+      bar.addEventListener('pointermove', function (e) {
+        if (!drag) return
+        var panel = document.getElementById('set'); if (!panel) return
+        var w = panel.offsetWidth
+        var nx = Math.max(Math.min(drag.left + (e.clientX - drag.x), window.innerWidth - 60), Math.min(0, -w + 120))
+        var ny = Math.max(Math.min(drag.top + (e.clientY - drag.y), window.innerHeight - 40), 0)
+        panel.style.left = nx + 'px'; panel.style.top = ny + 'px'
+      })
+      var stopDrag = function () { drag = null; bar.style.cursor = 'grab' }
+      bar.addEventListener('pointerup', stopDrag); bar.addEventListener('pointercancel', stopDrag)
+      bar.addEventListener('dblclick', function () {
+        var panel = document.getElementById('set'); if (!panel) return
+        panel.style.left = '8px'; panel.style.top = '12px'; panel.style.width = 'calc(100% - 16px)'; panel.style.height = '72%'
+      })
+      bar.style.cursor = 'grab'
+    }
+  } catch (e) { /* panneau absent */ }
+
   window.addEventListener('message', function (e) {
     var d = e.data || {}
     if (d.type === 'sarra:say' && typeof d.text === 'string') {
