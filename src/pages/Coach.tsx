@@ -37,19 +37,13 @@ export default function Coach() {
   }, [lang])
 
   // Pont iframe → app : start/end de la parole de Sarra
-  // Ctrl+Shift+K hors cadre : studio Sarra dans une fenêtre volante (contextuel :
-  // fenêtre popup entière, bouton « Fermer » = la fermer) ; focus dans l'iframe
-  // → bascule le panneau flottant compact dans le cadre.
+  // Ctrl+Shift+K : toujours le studio Sarra en panneau flottant DANS le cadre
+  // (déplaçable, redimensionnable ; Fermer / Échap / Ctrl+Shift+K → retour à l'avatar)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey && e.shiftKey && e.code === 'KeyK') {
         e.preventDefault()
-        const opened = window.open(
-          '/sarra/index.html?shell=settings&popup=1',
-          'sarra-studio',
-          'popup=yes,width=1120,height=760,menubar=no,toolbar=no,location=no,status=no',
-        )
-        if (!opened) iframeRef.current?.contentWindow?.postMessage({ type: 'sarra:settings' }, '*')
+        iframeRef.current?.contentWindow?.postMessage({ type: 'sarra:settings' }, '*')
       }
     }
     window.addEventListener('keydown', onKey)
