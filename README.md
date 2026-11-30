@@ -15,6 +15,14 @@ même promesse (préparer gratuitement au Code de la Route en Tunisie), plus un 
 | 🏫 **Auto Écoles** | Annuaire des 24 gouvernorats — Ben Arous vérifiée (Auto École Tahar Bouhcine) |
 | 🛣️ **Panneaux SVG** | 15+ panneaux dessinés en SVG inline (Stop, Cédez, limitation, Stop…) |
 
+## 🌐 Bilingue FR ⇄ عربي
+
+Bascule instantanée FR/AR (persistée dans `localStorage`, `<html dir>` bascule en RTL en mode arabe) :
+- Toute l'interface (navigation, pied de page, quiz, dashboard, coach, auto-écoles) est traduite
+- Les 90 questions, les 9 cours et les 9 thèmes existent en français et en arabe
+- Le coach répond dans la langue de l'interface ; la voix et la reconnaissance vocale suivent (FR 🇫🇷 / AR 🇹🇳, sélectionnable séparément)
+- Les options de réponse sont mélangées à chaque série (fin du biais « toujours a »)
+
 ## 🧱 Stack
 
 Vite 6 · React 18 · TypeScript strict · Tailwind CSS v4 · react-router (HashRouter) · zéro backend, zéro clé API — 100% statique.

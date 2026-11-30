@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { CoachMood } from '../lib/coach'
+import { useLang } from '../lib/i18n'
 
 const SRC: Record<CoachMood, string> = {
   neutral: '/img/avatar-neutral.png',
@@ -16,6 +17,7 @@ export default function Avatar({
   size?: number
   showName?: boolean
 }) {
+  const { lang, t } = useLang()
   const [loaded, setLoaded] = useState<Record<string, boolean>>({})
   useEffect(() => {
     Object.values(SRC).forEach(src => {
@@ -60,7 +62,7 @@ export default function Avatar({
         <div className="text-center">
           <div className="font-extrabold text-amber-300 tracking-wide text-lg leading-tight">COACH AMINE</div>
           <div className="text-[11px] uppercase tracking-[0.18em] text-teal-300/90">
-            {speaking ? 'En train de parler…' : 'En ligne — جاهز نساعدك'}
+            {speaking ? t('coach.speaking') : (lang === 'ar' ? '● متصل — جاهز نساعدك' : '● En ligne — جاهز نساعدك')}
           </div>
         </div>
       )}

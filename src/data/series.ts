@@ -1,7 +1,10 @@
-// Génération déterministe des 15 séries (seed fixe) — contenu original
+// ─────────────────────────────────────────────────────────────
+// Assemblage déterministe des 15 séries (seed fixe) + option shuffle
+// ─────────────────────────────────────────────────────────────
 import type { Question } from './questions'
 import { QUESTIONS } from './questions'
 import { THEMES } from './themes'
+import type { Loc } from '../lib/loc'
 
 function mulberry32(seed: number) {
   let a = seed >>> 0
@@ -25,21 +28,24 @@ function shuffle<T>(arr: T[], rng: () => number): T[] {
 export const TOTAL_SERIES = 15
 export const QUESTIONS_PER_SERIES = 30
 
+// Mélange l'ordre des 3 options pour éviter le biais « toujours أ »
+function shuffleOptions(q: Question, rng: () => number): Question {
+  const order = shuffle([0, 1, 2] as const, rng)
+  const options = order.map(i => q.options[i]) as [Loc, Loc, Loc]
+  return { ...q, options, answer: order.indexOf(q.answer) as 0 | 1 | 2 }
+}
+
 export function getSeries(n: number): Question[] {
   const rng = mulberry32(n * 9973 + 17)
   const pools = THEMES.map(t => shuffle(QUESTIONS.filter(q => q.theme === t.id), rng))
-  const out: Question[] = []
+  const picked: Question[] = []
   let idx = 0
-  while (out.length < QUESTIONS_PER_SERIES && idx < 900) {
+  while (picked.length < QUESTIONS_PER_SERIES && idx < 900) {
     const pool = pools[idx % THEMES.length]
     const round = Math.floor(idx / THEMES.length)
     const q = pool[(round + n * 3) % pool.length]
-    if (!out.includes(q)) out.push(q)
+    if (!picked.includes(q)) picked.push(q)
     idx++
   }
-  return out
-}
-
-export function seedAnswerKey(series: number): number[] {
-  return getSeries(series).map(q => q.answer)
+  return picked.map(q => shuffleOptions(q, rng))
 }
