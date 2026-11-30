@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+:root {
+  --night: #0f1b2d;
+  --night-2: #0b1524;
+  --amber: #fbbf24;
+  --teal: #2dd4bf;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--night);
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* نصوص عربية — اتجاه من اليمين وخط عربي واضح */
+.rtl {
+  direction: rtl;
+  text-align: right;
+  font-family: "Noto Kufi Arabic", "Noto Naskh Arabic", "Segoe UI", Tahoma, "Traditional Arabic", sans-serif;
+  line-height: 2;
+}
+
+/* ─── Avatar coach ─────────────────────────────── */
+.avatar-ring {
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.55), 0 0 42px rgba(45, 212, 191, 0.22);
+}
+.avatar-ring-speaking {
+  box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.8), 0 0 60px rgba(251, 191, 36, 0.35);
+  animation: ringPulse 1.1s ease-in-out infinite;
+}
+@keyframes ringPulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(251,191,36,.85), 0 0 46px rgba(251,191,36,.3); }
+  50%      { box-shadow: 0 0 0 7px rgba(251,191,36,.45), 0 0 72px rgba(251,191,36,.5); }
+}
+.avatar-halo {
+  animation: haloBreathe 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes haloBreathe {
+  0%, 100% { opacity: .75; transform: scale(1); }
+  50%      { opacity: 1;   transform: scale(1.06); }
+}
+.eq-bar {
+  width: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #fde047, #f59e0b);
+  animation: eqBounce .7s ease-in-out infinite alternate;
+  height: 100%;
+}
+@keyframes eqBounce {
+  from { transform: scaleY(.25); }
+  to   { transform: scaleY(1); }
+}
+
+/* ─── Transitions de page ──────────────────────── */
+.fade-up { animation: fadeUp .55s cubic-bezier(.2,.7,.3,1) both; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: none; }
+}
+.pop-in { animation: popIn .35s cubic-bezier(.34,1.56,.64,1) both; }
+@keyframes popIn {
+  from { opacity: 0; transform: scale(.8); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* ─── Route animée (hero) ─────────────────────── */
+.road-dash {
+  stroke-dasharray: 26 30;
+  animation: roadMove 1.6s linear infinite;
+}
+@keyframes roadMove {
+  to { stroke-dashoffset: -56; }
+}
+
+/* ─── Cartes ───────────────────────────────────── */
+.card-glow {
+  transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+.card-glow:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, .45), 0 0 0 1px rgba(251, 191, 36, .35);
+}
+
+/* ─── Quiz ─────────────────────────────────────── */
+.option-btn {
+  transition: transform .18s ease, background .18s ease, border-color .18s ease;
+}
+.option-btn:not(:disabled):hover { transform: translateX(-6px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up, .pop-in, .avatar-halo, .eq-bar, .road-dash, .avatar-ring-speaking { animation: none !important; }
+  html { scroll-behavior: auto; }
+}
