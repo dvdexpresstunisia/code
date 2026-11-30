@@ -127,20 +127,26 @@ export default function SarraVrm({ utterance, speaking, mood, size = 220, onErro
           }
         })
 
-        // ─── Cadrage caméra (portrait, buste) ────────────
+        // ─── Cadrage caméra (portrait → tête seule) ───────
         vrm.scene.updateMatrixWorld(true)
         const box = new THREE.Box3().setFromObject(vrm.scene)
         const sizeV = box.getSize(new THREE.Vector3())
-        const head = vrm.humanoid?.getNormalizedBoneNode(VRMHumanBoneName.Head)
-        const hips = vrm.humanoid?.getNormalizedBoneNode(VRMHumanBoneName.Hips)
-        const headY = head ? head.getWorldPosition(new THREE.Vector3()).y : box.max.y - sizeV.y * 0.08
-        const hipsY = hips ? hips.getWorldPosition(new THREE.Vector3()).y : box.min.y + sizeV.y * 0.52
-        const frameTop = headY + sizeV.y * 0.1
-        const frameBottom = hipsY - sizeV.y * 0.22
+        const bone = (name: string) => vrm.humanoid?.getNormalizedBoneNode(name as never) ?? null
+        const head = bone(VRMHumanBoneName.Head)
+        const neck = bone(VRMHumanBoneName.Neck)
+        const eyeL = bone(VRMHumanBoneName.LeftEye)
+        const eyeR = bone(VRMHumanBoneName.RightEye)
+        const headY = head ? head.getWorldPosition(new THREE.Vector3()).y : box.max.y - sizeV.y * 0.14
+        const neckY = neck ? neck.getWorldPosition(new THREE.Vector3()).y : headY - sizeV.y * 0.11
+        const eyeY = (eyeL && eyeR)
+          ? (eyeL.getWorldPosition(new THREE.Vector3()).y + eyeR.getWorldPosition(new THREE.Vector3()).y) / 2
+          : headY + sizeV.y * 0.03
+        const frameTop = box.max.y + sizeV.y * 0.035           // léger margin au-dessus des cheveux
+        const frameBottom = neckY + (eyeY - neckY) * 0.22      // coupe nette sous le menton / base du cou
         const centerY = (frameTop + frameBottom) / 2
-        const visibleH = (frameTop - frameBottom) * 1.06
+        const visibleH = (frameTop - frameBottom) * 1.22
         const dist = (visibleH / 2) / Math.tan(16 * DEG2RAD)
-        camera.position.set(0, centerY + visibleH * 0.02, box.max.z + dist * 0.92)
+        camera.position.set(0, centerY, box.max.z + dist * 0.96)
         camera.lookAt(0, centerY, 0)
 
         // ─── Boucle de rendu ──────────────────────────────
