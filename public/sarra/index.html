@@ -368,7 +368,13 @@ if(IS_SETTINGS||IS_AVATAR){
     @media (max-width:900px){#panel{grid-template-columns:1fr 1fr}}
   `:`
     html,body{overflow:hidden!important;background:transparent!important}
-    #set,#audio-viz,#perf,#help-btn,#help-overlay{display:none!important}
+    #audio-viz,#perf,#help-btn,#help-overlay{display:none!important}
+    /* ELPERMIS (patch local) : le studio Sarra surgit dans le cadre via Ctrl+Shift+K
+       (le raccourci d'origine est conservé — seule la mise en page est compactée). */
+    #set{position:fixed!important;inset:6px!important;left:6px!important;top:6px!important;z-index:80!important;width:auto!important;min-width:0!important;height:auto!important;max-height:none!important;border-radius:10px!important;resize:none!important;overflow:auto!important;display:flex!important}
+    #set[hidden]{display:none!important}
+    #panel{grid-template-columns:1fr 1fr!important}
+    @media (max-width:720px){#panel{grid-template-columns:1fr!important}}
     /* ELPERMIS (patch local) : masqué dans l'iframe — le micro/chat de l'app
        est l'interaction prévue ; ce pendentif exige Electron (Gemini Live / Ollama). */
     #voice-assistant-wrap{position:fixed;z-index:100;display:none!important}
@@ -3277,6 +3283,12 @@ if(!IS_SETTINGS)status('Importez un fichier VRM pour commencer.');
       } catch (e) {}
     } else if (d.type === 'sarra:stop') {
       var stop = document.getElementById('stop'); if (stop) stop.click(); else if (window.speechSynthesis) window.speechSynthesis.cancel()
+    } else if (d.type === 'sarra:settings') {
+      var setp = document.getElementById('set')
+      if (setp) {
+        setp.hidden = !setp.hidden
+        if (!setp.hidden) { try { var closeBtn = document.getElementById('close'); if (closeBtn) closeBtn.focus() } catch (e) {} }
+      }
     } else if (d.type === 'sarra:lang' && (d.lang === 'fr' || d.lang === 'ar')) {
       var sel = document.getElementById('voice')
       if (sel && sel.options.length) {

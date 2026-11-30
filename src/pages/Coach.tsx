@@ -37,6 +37,18 @@ export default function Coach() {
   }, [lang])
 
   // Pont iframe → app : start/end de la parole de Sarra
+  // Ctrl+Shift+K : panneau de réglages Sarra (aussi quand le focus est dans l'app)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && e.code === 'KeyK') {
+        e.preventDefault()
+        iframeRef.current?.contentWindow?.postMessage({ type: 'sarra:settings' }, '*')
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
   useEffect(() => {
     const handler = (e: MessageEvent) => {
       if (e.source !== iframeRef.current?.contentWindow) return
